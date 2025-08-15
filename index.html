@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>باحالا | چالش‌های روزانه</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      margin: 0;
+      background: #fefefe;
+      color: #333;
+      text-align: center;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #ff9800, #ff5722);
+      color: white;
+      padding: 20px;
+      font-size: 1.8rem;
+    }
+    nav {
+      background: #ffb74d;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    nav a {
+      background: white;
+      color: #ff9800;
+      padding: 8px 15px;
+      border-radius: 5px;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    nav a:hover {
+      background: #ffe0b2;
+    }
+    section {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    .challenge-box {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 20px auto;
+      font-size: 1.2rem;
+    }
+    .done-btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+    .done-btn:hover {
+      background: #43a047;
+    }
+    .done-btn:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+    footer {
+      background: #ff9800;
+      color: white;
+      padding: 15px;
+      margin-top: 40px;
+    }
+    .hidden {
+      display: none;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: white;
+      margin: 10px auto;
+      max-width: 500px;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+    }
+    th {
+      background: #ff9800;
+      color: white;
+    }
+    @media (max-width: 600px) {
+      header { font-size: 1.4rem; }
+      .challenge-box { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>🌟 باحالا – چالش روزانه 🌟</header>
+
+  <nav>
+    <a href="#" onclick="showSection('today')">چالش امروز</a>
+    <a href="#" onclick="showSection('archive')">آرشیو</a>
+    <a href="#" onclick="showSection('ranking')">رتبه‌بندی</a>
+  </nav>
+
+  <section id="today">
+    <h2>چالش امروز</h2>
+    <div class="challenge-box" id="challenge">در حال بارگذاری...</div>
+    <button id="doneBtn" class="done-btn" onclick="markAsDone()">انجام شد ✅</button>
+  </section>
+
+  <section id="archive" class="hidden">
+    <h2>آرشیو چالش‌ها</h2>
+    <ul id="challengeList"></ul>
+  </section>
+
+  <section id="ranking" class="hidden">
+    <h2>جدول رتبه‌بندی</h2>
+    <table>
+      <thead>
+        <tr><th>کاربر</th><th>امتیاز</th></tr>
+      </thead>
+      <tbody id="rankingTable"></tbody>
+    </table>
+  </section>
+
+  <footer>&copy; 2025 باحالا – همه حقوق محفوظ است</footer>
+
+  <script>
+    const challenges = [
+      "۱۰ دقیقه مدیتیشن کن 🧘‍♀️",
+      "یک لیوان آب اضافه‌تر امروز بنوش 💧",
+      "به یک نفر امروز لبخند بزن 😊",
+      "۵۰ تا درازنشست برو 💪",
+      "یک جمله انگیزشی برای خودت بنویس ✍️",
+      "۲۰ صفحه کتاب بخون 📚",
+      "یک آهنگ جدید گوش کن 🎶",
+      "یک وعده غذای سالم بخور 🥗",
+      "به یکی پیام تشکر بفرست 📩",
+      "۵ دقیقه شکرگزاری کن 🙏"
+    ];
+
+    let username = localStorage.getItem("username");
+    if (!username) {
+      username = prompt("اسم خودتو وارد کن:");
+      localStorage.setItem("username", username || "کاربر ناشناس");
+    }
+
+    function getDailyChallenge() {
+      const today = new Date();
+      const index = today.getDate() % challenges.length;
+      return challenges[index];
+    }
+
+    function markAsDone() {
+      const today = new Date().toDateString();
+      if (!localStorage.getItem("done_" + today)) {
+        localStorage.setItem("done_" + today, "true");
+        document.getElementById("doneBtn").disabled = true;
+        addPoints(10);
+        alert("آفرین! چالش امروز رو انجام دادی 🎉");
+      }
+    }
+
+    function checkIfDone() {
+      const today = new Date().toDateString();
+      if (localStorage.getItem("done_" + today)) {
+        document.getElementById("doneBtn").disabled = true;
+      }
+    }
+
+    function addPoints(points) {
+      let scores = JSON.parse(localStorage.getItem("scores") || "{}");
+      scores[username] = (scores[username] || 0) + points;
+      localStorage.setItem("scores", JSON.stringify(scores));
+    }
+
+    function loadArchive() {
+      const list = document.getElementById("challengeList");
+      list.innerHTML = "";
+      challenges.forEach(ch => {
+        const li = document.createElement("li");
+        li.innerText = ch;
+        list.appendChild(li);
+      });
+    }
+
+    function loadRanking() {
+      const scores = JSON.parse(localStorage.getItem("scores") || "{}");
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const table = document.getElementById("rankingTable");
+      table.innerHTML = "";
+      sorted.forEach(([name, score]) => {
+        table.innerHTML += `<tr><td>${name}</td><td>${score}</td></tr>`;
+      });
+    }
+
+    function showSection(section) {
+      document.getElementById("today").classList.add("hidden");
+      document.getElementById("archive").classList.add("hidden");
+      document.getElementById("ranking").classList.add("hidden");
+      document.getElementById(section).classList.remove("hidden");
+      if (section === "archive") loadArchive();
+      if (section === "ranking") loadRanking();
+    }
+
+    document.getElementById("challenge").innerText = getDailyChallenge();
+    checkIfDone();
+  </script>
+
+</body>
+</html>
